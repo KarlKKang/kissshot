@@ -1,5 +1,11 @@
 # Unraid Patches
 
+> [!NOTE]
+> Unraid 7.3.0 adds booting from ZFS support. The implementation is using GRUB to load the BZ files from a ZFS pool. This resolves some of the concerns below, most notably the config folder is checksummed. However, other concerns regarding performance, memory usage, and the comment on GRUB's ZFS reliability remain relevant.
+
+> [!WARNING]
+> Some code required for the migration to ZFS booting in Unraid 7.3.0 and up is not merged into this patch, so the feature will not work with this patch applied. Undo this patch before attempting to migrating to Unraid's ZFS boot.
+
 ## `/usr` and `/lib`
 
 Starting from [Unraid 6.12](https://docs.unraid.net/unraid-os/release-notes/6.12.0/#release-bz-file-differences), the `/usr` and `/lib` directories are mounted directly from the flash drive. This would allow `bzfirmware` and `bzmodules` to grow in size in the future without being limited by the size of RAM. 
@@ -10,7 +16,7 @@ However, under memory pressure, `/usr` and `/lib` will be evicted from RAM, and 
 - Reliability: The 6.12 update makes the flash drive a critical component of the system even after a successful boot, as `/usr` and `/lib` contain critical files for the OS to function. If the flash drive fails and the RAM copy is evicted, reading from the flash drive will fail, potentially causing crashes or data corruption.
 - Integrity: This is typically not a problem, because `bzfirmware` and `bzmodules` use squashfs with XZ compression, which contains checksums. So any corruption in the data will manifest as a read error.
 
-[Unraid 7.0](https://docs.unraid.net/unraid-os/release-notes/7.0.0/#excessive-flash-drive-activity-slows-the-system-down) introduces the `fastusr` feature, so that `/usr` is always run in RAM to avoid the performance issues. However, `/lib` is still mounted from the flash. 
+[Unraid 7.0](https://docs.unraid.net/unraid-os/release-notes/7.0.0/#excessive-flash-drive-activity-slows-the-system-down) introduces the `fastusr` feature. When used, `/usr` is always run in RAM to avoid the performance issues. However, `/lib` is still mounted from the flash. 
 
 This patch unpacks the entire root onto a ZFS pool. This provides much higher reliability and resiliency while also leaving plenty of headroom for future growth of the OS size. The mounted root is a ZFS clone that starts fresh on every boot, so no state will be preserved across reboots, just like the stock behavior.
 
@@ -41,9 +47,9 @@ Checksumming `bzfirmware` and `bzmodules` is not required after this patch since
 
 The [Unraid WebGUI repository](https://github.com/unraid/webgui) recently added support for the GRUB bootloader and boot partition formatted as XFS and Btrfs. This will probably take a while to become an official feature. But even if it does, the above problem is not entirely solved. Btrfs is a checksummed filesystem, but GRUB's implementation is minimal and does not actually verify the checksums during boot.
 
-It seems that the only way to get a fully checksummed boot partition is with GRUB and ZFS. However, I quote from the [official Arch Linux wiki](https://wiki.archlinux.org/title/Install_Arch_Linux_on_ZFS): 
+It seems that the only way to get a fully checksummed boot partition is with GRUB and ZFS. However, I quote from the [official Arch Linux wiki](https://wiki.archlinux.org/index.php?title=Install_Arch_Linux_on_ZFS&oldid=835300): 
 
-> Grub2's ZFS implementation, which is entirely independent of the OpenZFS implementation, is not known for reliability.
+> ~~Grub2's ZFS implementation, which is entirely independent of the OpenZFS implementation, is not known for reliability.~~ (This statement is lost in later rewrites of the wiki article without any specific explanation. So the reliability of GRUB's ZFS implementation remains uncertain to me at least.)
 
 Therefore, this patch should have already achieved a decent level of integrity check for the Unraid system files ~~while keeping the changes minimal~~. The next-level integrity check should not be about using a different filesystem for the boot partition, but to use secure boot. This way, both the bootloader and the kernel will be verified. But of course secure boot brings its own complications and requires significant changes. I do not have a plan to look into this yet.
 
@@ -68,6 +74,6 @@ rpool vdev…
 
 zfs create rpool/root
 ```
-Then run the `tools/run_all.sh` script. The `kernel-compiler` and `squashfs-tools` docker images as well as the `kernel-compiler-keyring` docker volume are required. They can be found in `../containers`. The patch is version-specific. Currently it's for Unraid 7.2.4. Old `bzroot` and `bzimage` are kept in the `backup` folder on the flash drive. To move the config folder to the zpool, run `tools/move_config.sh`. The original config folder will be renamed to `config.old` as a backup. When finished, the zpool should be unmounted.
+Then run the `tools/run_all.sh` script. The `kernel-compiler` and `squashfs-tools` docker images as well as the `kernel-compiler-keyring` docker volume are required. They can be found in `../containers`. The patch is version-specific. Currently it's for Unraid 7.4.1. Old `bzroot` and `bzimage` are kept in the `backup` folder on the flash drive. To move the config folder to the zpool, run `tools/move_config.sh`. The original config folder will be renamed to `config.old` as a backup. When finished, the zpool should be unmounted.
 
 On a patched system, before updating Unraid to a newer version, run `tools/pre_update.sh`. This will remove the `backup` folder to avoid reverting back to the old version. It will also rename the production root snapshot to `rpool/root@previous`. Then it's safe to run Unraid's update tool as usual. Before rebooting, run `tools/run_all.sh` to apply the new patches.
