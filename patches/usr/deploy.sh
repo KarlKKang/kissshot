@@ -10,7 +10,7 @@ if [ -x "$DEPLOY_DIR/sbin/init" ]; then
     mv "$BZDIR" "$DEPLOY_DIR"
     chown root:root "$DEPLOY_DIR/$BZDIR"
     chmod 755 "$DEPLOY_DIR/$BZDIR"
-    echo "bzfirmware: $BZDIR: deployed successfully"
+    echo "usr: $BZDIR: deployed successfully"
 else
     echo "Please deploy bzroot first."
     exit 1

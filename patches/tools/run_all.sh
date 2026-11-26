@@ -1,8 +1,8 @@
 #!/bin/bash
 
 export MAJOR_VER="6"
-export FULL_VER="6.12.54"
-export ZFS_VER="2.3.4"
+export FULL_VER="6.18.64"
+export ZFS_VER="2.4.4"
 
 set -e
 cd "$(dirname "$0")"
@@ -15,7 +15,7 @@ fi
 run_command() {
     local command="$1"
     sh "../bzroot/$command.sh" &&
-        sh "../bzfirmware/$command.sh" &&
+        sh "../usr/$command.sh" &&
         sh "../kernel/$command.sh"
 }
 

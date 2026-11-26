@@ -18,7 +18,7 @@ find_device() {
   local LABEL=$1
   local i
   for i in {1..30}; do
-    DEVICE=$(/sbin/blkid -L "$LABEL")
+    DEVICE=$(/sbin/blkid -c /dev/null -L "$LABEL")
     [[ -z $DEVICE ]] && /bin/sleep 1 || return 0
   done
   return 1

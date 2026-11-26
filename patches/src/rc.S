@@ -137,11 +137,6 @@ bzcheck "bzroot-gui"
 /bin/rm -rf /etc/rc.d
 /bin/ln -s /usr/local/etc/rc.d /etc || abort "Cannot create symlink /etc/rc.d -> /usr/local/etc/rc.d"
 
-# set permissions for non vfat boot on /boot
-/bin/chown -R root:root /boot/config
-/usr/bin/find /boot/config -type d -exec /bin/chmod 700 {} \;
-/usr/bin/find /boot/config -type f -exec /bin/chmod 600 {} \;
-
 . /etc/unraid-version
 # log all PHP warnings (for beta|rc releases)
 if [[ -f /etc/php.d/errors-php.ini && $version =~ -(beta|rc) ]]; then
