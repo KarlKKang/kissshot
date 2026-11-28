@@ -3,7 +3,7 @@
   <name>TSUKIHI</name>
   <uuid>3bd0e4d7-ada4-bf51-2c50-ef4813aa688c</uuid>
   <metadata>
-    <vmtemplate xmlns="http://unraid" name="Windows 11" icon="windows11.png" os="windowstpm" webui="" storage="default" iconold="windows11.png"/>
+    <vmtemplate xmlns="unraid" name="Windows 11" icon="windows11.png" os="windowstpm" webui="" storage="default" iconold="windows11.png"/>
   </metadata>
   <memory unit='KiB'>50331648</memory>
   <currentMemory unit='KiB'>50331648</currentMemory>
@@ -57,7 +57,7 @@
     <memnode cellid='1' mode='strict' nodeset='2'/>
   </numatune>
   <os>
-    <type arch='x86_64' machine='pc-i440fx-9.2'>hvm</type>
+    <type arch='x86_64' machine='pc-i440fx-10.2'>hvm</type>
     <loader readonly='yes' type='pflash' format='raw'>/usr/share/qemu/ovmf-x64/OVMF_CODE-pure-efi-tpm.fd</loader>
     <nvram format='raw'>/etc/libvirt/qemu/nvram/3bd0e4d7-ada4-bf51-2c50-ef4813aa688c_VARS-pure-efi-tpm.fd</nvram>
   </os>
@@ -118,15 +118,15 @@
       <serial>vdisk3</serial>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x08' function='0x0'/>
     </disk>
-    <controller type='usb' index='0' model='qemu-xhci' ports='15'>
-      <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
-    </controller>
     <controller type='pci' index='0' model='pci-root'/>
     <controller type='sata' index='0'>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x04' function='0x0'/>
     </controller>
     <controller type='virtio-serial' index='0'>
       <address type='pci' domain='0x0000' bus='0x00' slot='0x03' function='0x0'/>
+    </controller>
+    <controller type='usb' index='0' model='qemu-xhci' ports='15'>
+      <address type='pci' domain='0x0000' bus='0x00' slot='0x07' function='0x0'/>
     </controller>
     <interface type='bridge'>
       <mac address='52:54:00:60:3c:08'/>
