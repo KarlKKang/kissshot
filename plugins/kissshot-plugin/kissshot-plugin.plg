@@ -2,13 +2,16 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "kissshot-plugin">
 <!ENTITY author    "KarlKKang">
-<!ENTITY version   "2026.09.20">
-<!ENTITY md5       "8d8442669bf89638c40125b0ebde5251">
+<!ENTITY version   "2026.11.29">
+<!ENTITY md5       "847e1d868706a9efdaf6a6122b56bb69">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" icon="terminal">
 
 <CHANGES>
+###2026.11.29
+- Workaround the ZFS bug where the trim command fails on hybrid pools and the trim operation continues in the background even when `-w` is specified.
+
 ###2026.09.20
 - Set `GOGC=20` to save some memory during restic operations.
 
