@@ -2,13 +2,16 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "kissshot-plugin">
 <!ENTITY author    "KarlKKang">
-<!ENTITY version   "2026.11.29">
-<!ENTITY md5       "847e1d868706a9efdaf6a6122b56bb69">
+<!ENTITY version   "2026.12.01">
+<!ENTITY md5       "2358c5f5bd2837e6b2fcd96bca4634bd">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" icon="terminal">
 
 <CHANGES>
+###2026.12.01
+- Raise `zfs_arc_min` to half of available memory.
+
 ###2026.11.29
 - Workaround the ZFS bug where the trim command fails on hybrid pools and the trim operation continues in the background even when `-w` is specified.
 
